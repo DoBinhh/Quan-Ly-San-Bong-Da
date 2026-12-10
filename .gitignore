@@ -1,0 +1,38 @@
+### BIẾN MÔI TRƯỜNG & FILE NHẠY CẢM (TUYỆT ĐỐI KHÔNG PUSH) ###
+**/.env
+**/.env.*
+!**/.env.example
+**/application-local.yml
+**/application-prod.yml
+**/application-secret.yml
+
+### Java / Spring Boot / Maven ###
+**/target/
+!.mvn/wrapper/maven-wrapper.jar
+*.jar
+*.war
+*.ear
+
+### Rust / WebAssembly / Frontend ###
+**/dist/
+**/pkg/
+**/node_modules/
+**/*.rs.bk
+
+### IDE (IntelliJ / VSCode / Eclipse) ###
+**/.idea/
+*.iml
+*.iws
+*.ipr
+**/out/
+**/.vscode/
+**/.settings/
+**/.classpath
+**/.project
+
+### OS & Logs & Docker Data ###
+.DS_Store
+Thumbs.db
+**/logs/
+*.log
+**/docker-data/
