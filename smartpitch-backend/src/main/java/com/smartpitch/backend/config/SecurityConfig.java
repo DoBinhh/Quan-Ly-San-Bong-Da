@@ -58,8 +58,11 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/error"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/pitches/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/pitches/**", "/api/v1/pricing-rules/**").permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/pitches/**",
+                                "/api/v1/pricing-rules/**",
+                                "/api/v1/bookings/availability"
+                        ).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/pricing-rules/calculate").permitAll()
                         .anyRequest().authenticated()
                 )

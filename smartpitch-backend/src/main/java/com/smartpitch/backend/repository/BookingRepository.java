@@ -48,6 +48,22 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             @Param("bookingDate") LocalDate bookingDate,
             @Param("now") LocalDateTime now
     );
+    @Query("""
+        SELECT b FROM Booking b
+        JOIN FETCH b.pitch
+        WHERE (:bookingDate IS NULL OR b.bookingDate = :bookingDate)
+          AND (:status IS NULL OR b.status = :status)
+          AND (:keyword IS NULL OR :keyword = ''
+               OR LOWER(b.bookingCode) LIKE LOWER(CONCAT('%', :keyword, '%'))
+               OR LOWER(b.customerName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+               OR b.customerPhone LIKE CONCAT('%', :keyword, '%'))
+        ORDER BY b.bookingDate DESC, b.startTime DESC
+    """)
+    List<Booking> searchBookings(
+            @Param("bookingDate") LocalDate bookingDate,
+            @Param("status") BookingStatus status,
+            @Param("keyword") String keyword
+    );
 
     // Quét các đơn giữ chỗ quá 10 phút
     List<Booking> findByStatusAndExpiredAtBefore(BookingStatus status, LocalDateTime now);
