@@ -64,7 +64,7 @@ public class SecurityConfig {
                                 "/api/v1/pricing-rules/**",
                                 "/api/v1/bookings/availability"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/pricing-rules/calculate").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/pricing-rules/calculate","/api/v1/payments/webhook").permitAll()
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())

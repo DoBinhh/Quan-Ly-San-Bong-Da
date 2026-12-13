@@ -29,12 +29,17 @@ app:
     open-time: "05:00"
     close-time: "23:00"
   booking:
-      deposit-rate: 0.30
-      hold-minutes: 10
+    deposit-rate: 0.30
+    hold-minutes: 10
   payment:
     client-id: ${PAYMENT_CLIENT_ID:}
     api-key: ${PAYMENT_API_KEY:}
     checksum-key: ${PAYMENT_CHECKSUM_KEY:}
+    vietqr:
+      bank-id: "VCB"            # Mã ngân hàng (VCB, MB, TCB, ACB...)
+      account-no: "1012345678"  # Số tài khoản nhận tiền (demo)
+      account-name: "SMART PITCH"
+      template: "compact2"
 
 springdoc:
   swagger-ui:
