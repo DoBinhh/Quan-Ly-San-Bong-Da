@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface PitchRelationRepository extends JpaRepository<PitchRelation, Long> {
 
@@ -19,4 +20,9 @@ public interface PitchRelationRepository extends JpaRepository<PitchRelation, Lo
     @Modifying
     @Query("DELETE FROM PitchRelation pr WHERE pr.parentPitch.id = :parentId")
     void deleteByParentPitchId(@Param("parentId") Long parentId);
+    List<PitchRelation> findByParentPitchId(Long parentPitchId);
+    List<PitchRelation> findByChildPitchId(Long childPitchId);
+    boolean existsByParentPitchIdAndChildPitchId(Long parentPitchId, Long childPitchId);
+    Optional<PitchRelation> findByParentPitchIdAndChildPitchId(Long parentPitchId, Long childPitchId);
+    long countByParentPitchId(Long parentPitchId);
 }
