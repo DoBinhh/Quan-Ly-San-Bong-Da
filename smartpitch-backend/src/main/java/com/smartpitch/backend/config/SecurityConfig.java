@@ -59,6 +59,8 @@ public class SecurityConfig {
                                 "/error"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/pitches/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/pitches/**", "/api/v1/pricing-rules/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/pricing-rules/calculate").permitAll()
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())

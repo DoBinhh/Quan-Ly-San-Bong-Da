@@ -25,6 +25,11 @@ app:
   jwt:
     secret: ${JWT_SECRET}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  pitch:
+    open-time: "05:00"
+    close-time: "23:00"
+  booking:
+      deposit-rate: 0.30
   payment:
     client-id: ${PAYMENT_CLIENT_ID:}
     api-key: ${PAYMENT_API_KEY:}
