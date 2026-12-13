@@ -30,6 +30,7 @@ app:
     close-time: "23:00"
   booking:
       deposit-rate: 0.30
+      hold-minutes: 10
   payment:
     client-id: ${PAYMENT_CLIENT_ID:}
     api-key: ${PAYMENT_API_KEY:}
