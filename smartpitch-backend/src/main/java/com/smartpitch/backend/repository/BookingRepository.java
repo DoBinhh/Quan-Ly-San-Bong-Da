@@ -23,7 +23,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
         SELECT b FROM Booking b
         WHERE b.pitch.id IN :relatedPitchIds
           AND b.bookingDate = :bookingDate
-          AND b.status IN ('PENDING_PAYMENT', 'CONFIRMED', 'IN_PROGRESS')
+          AND b.status IN ('PENDING_PAYMENT', 'CONFIRMED', 'IN_PROGRESS','COMPLETED')
           AND (b.status <> 'PENDING_PAYMENT' OR b.expiredAt > :now)
           AND b.startTime < :endTime
           AND b.endTime > :startTime
@@ -67,4 +67,5 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     // Quét các đơn giữ chỗ quá 10 phút
     List<Booking> findByStatusAndExpiredAtBefore(BookingStatus status, LocalDateTime now);
+    List<Booking> findByBookingDateBetween(LocalDate fromDate, LocalDate toDate);
 }
