@@ -1,0 +1,60 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 5
+left to right direction
+skinparam nodesep 18
+skinparam ranksep 64
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #145846
+skinparam ActorBackgroundColor #D3F2DF
+skinparam ActorFontStyle bold
+skinparam UsecaseBackgroundColor #E7F5F0
+skinparam UsecaseBorderColor #29816C
+skinparam RectangleBorderColor #91A9B4
+skinparam RectangleBackgroundColor #FAFCFD
+skinparam RectangleFontStyle bold
+skinparam RectangleFontColor #17463F
+
+title SmartPitch · Khách chưa đăng nhập
+actor "Khách truy cập" as Guest
+rectangle "Tra cứu công khai và truy cập tài khoản" {
+  usecase "Xem danh sách sân" as List
+  usecase "Lọc sân theo loại" as Filter #E6F0FF
+  usecase "Xem chi tiết và\nliên kết sân" as Detail #E6F0FF
+  usecase "Xem lịch trống\ntheo ngày" as Calendar
+  usecase "Xác định khoảng bận\nvà giờ khóa chéo" as Busy #E6F0FF
+  usecase "Xem bảng giá" as Rates
+  usecase "Tính thử chi phí" as Quote
+  usecase "Tách giá theo từng\nkhung giờ" as Breakdown #E6F0FF
+  usecase "Đăng ký tài khoản\nkhách hàng" as Register
+  usecase "Đăng nhập bằng\nemail hoặc điện thoại" as Login
+  usecase "Cấp JWT" as Token #E6F0FF
+}
+Guest -- List
+Guest -- Calendar
+Guest -- Rates
+Guest -- Quote
+Guest -- Register
+Guest -- Login
+Calendar <.. Filter : <<extend>>
+List <.. Detail : <<extend>>
+Calendar ..> Busy : <<include>>
+Quote ..> Breakdown : <<include>>
+Register ..> Token : <<include>>
+Login ..> Token : <<include>>
+footer Đăng ký thành công tạo tài khoản CUSTOMER. Không có chức năng tự đăng ký ADMIN.
+@enduml

@@ -1,0 +1,103 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 1
+hide footbox
+autonumber
+skinparam SequenceMessageAlign center
+skinparam SequenceGroupBackgroundColor #F1F6F9
+skinparam SequenceGroupBorderColor #7892A0
+skinparam SequenceGroupHeaderFontSize 13
+skinparam SequenceGroupFontSize 12
+skinparam SequenceParticipantBackgroundColor #E7F5F0
+skinparam SequenceParticipantBorderColor #29816C
+skinparam SequenceParticipantFontStyle bold
+skinparam SequenceLifeLineBorderColor #97ADBA
+skinparam SequenceArrowThickness 1.2
+skinparam SequenceReferenceBackgroundColor #F5F9FC
+skinparam DatabaseBackgroundColor #E4EFFB
+skinparam DatabaseBorderColor #557FA6
+skinparam ActorBorderColor #145846
+skinparam ActorBackgroundColor #D3F2DF
+skinparam MaxMessageSize 190
+
+title SmartPitch · VietQR và ghi nhận thanh toán
+actor "Khách hoặc\nquản trị" as Person
+boundary "React" as UI
+participant "VietQR\nimg.vietqr.io" as QR
+actor "Nguồn webhook\n(giả lập)" as Hook
+control "BookingController\nvà BookingService" as Book
+control "PaymentController\nvà PaymentServiceImpl" as Pay
+database "MySQL" as DB
+
+opt Người dùng yêu cầu mã chuyển khoản
+ Person -> UI : Mở đơn và chọn khoản cần thanh toán
+ UI -> Pay : GET /payments/vietqr/{bookingCode}\npaymentType = DEPOSIT hoặc FINAL
+ Pay -> DB : Tìm đơn theo bookingCode
+ DB --> Pay : Giá sân, cọc, trạng thái và hạn cọc
+ alt Đơn đã hủy, hết hạn hoặc số tiền không hợp lệ
+   Pay --> UI : 400 · Không tạo mã
+ else Có thể tạo mã
+   Pay -> Pay : Tạo nội dung chuyển khoản và URL ảnh
+   Pay --> UI : 200 · qrImageUrl, amount, transferContent
+   UI -> QR : Tải ảnh từ URL
+   QR --> UI : Ảnh mã QR
+   UI --> Person : Hiển thị mã và số tiền
+ end
+end
+note over UI,Hook : Tải hoặc quét QR không thay đổi trạng thái đơn.
+alt Nhận thông báo chuyển khoản giả lập
+ Hook -> Pay : POST /payments/webhook\nbookingCode, gatewayTxId, paymentType, amount
+ Pay -> DB : Kiểm tra gatewayTxId
+ alt Mã giao dịch đã được xử lý
+   Pay --> Hook : 400 · Giao dịch trùng
+ else Mã mới và tìm thấy đơn
+   Pay -> DB : Đọc đơn theo bookingCode
+   alt DEPOSIT trễ hạn, đơn EXPIRED hoặc CANCELLED
+     Pay -> DB : Lưu LATE_PAYMENT_NEEDS_REVIEW
+   else DEPOSIT đúng hạn cho đơn PENDING_PAYMENT
+     Pay -> DB : Lưu SUCCESS và chuyển sang CONFIRMED
+   else FINAL
+     Pay -> DB : Lưu SUCCESS và chuyển sang COMPLETED
+   else Cọc khác còn trong hạn
+     Pay -> DB : Lưu SUCCESS, giữ trạng thái đơn
+   end
+   Pay --> Hook : 200 · Thông tin giao dịch
+ end
+else Quản trị viên đã nhận tiền tại quầy
+ Person -> UI : Xác nhận đã thu tiền mặt hoặc VietQR
+ UI -> Pay : POST /payments/manual · quyền ADMIN
+ Pay -> DB : Đọc đơn theo bookingId
+ alt Đơn đã hủy hoặc hết hạn
+   Pay --> UI : 400 · Từ chối thu tiền
+ else Đơn được chấp nhận
+   Pay -> DB : Lưu SUCCESS và cập nhật đơn theo loại khoản thu
+   Pay --> UI : 201 · Giao dịch tại quầy
+ end
+end
+loop Thăm dò khi đang chờ cọc hoặc mở QR và tab đang hiển thị
+ UI -> Book : GET /bookings/{code}
+ Book -> DB : Đọc lại đơn
+ DB --> Book : Booking
+ Book --> UI : Trạng thái đơn
+ UI -> Pay : GET /payments/booking/{bookingId}
+ Pay -> DB : Tìm giao dịch của đơn
+ DB --> Pay : Lịch sử thanh toán
+ Pay --> UI : 200 · Danh sách giao dịch
+ UI --> Person : Cập nhật trạng thái và số tiền đã thu
+end
+footer Webhook phục vụ mô phỏng. Hệ thống chưa xác thực nguồn ngân hàng và chưa đối chiếu đầy đủ số tiền.
+@enduml

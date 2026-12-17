@@ -1,0 +1,73 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 5
+left to right direction
+skinparam nodesep 18
+skinparam ranksep 64
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #145846
+skinparam ActorBackgroundColor #D3F2DF
+skinparam ActorFontStyle bold
+skinparam UsecaseBackgroundColor #E7F5F0
+skinparam UsecaseBorderColor #29816C
+skinparam RectangleBorderColor #91A9B4
+skinparam RectangleBackgroundColor #FAFCFD
+skinparam RectangleFontStyle bold
+skinparam RectangleFontColor #17463F
+
+title SmartPitch · Tổng quan hệ thống đặt sân
+actor "Khách truy cập" as Visitor
+actor "Khách hàng" as Customer
+actor "Quản trị viên" as Admin
+actor "Nguồn thông báo\nchuyển khoản\n(giả lập)" as Hook
+
+rectangle "SmartPitch" {
+  usecase "Tra cứu sân, lịch trống\nvà bảng giá" as Browse
+  usecase "Đăng ký tài khoản" as SignUp
+  usecase "Đăng nhập" as Login
+  usecase "Đặt sân trực tuyến" as Book
+  usecase "Theo dõi và hủy\nđơn của mình" as My
+  usecase "Xem mã VietQR và\nlịch sử thanh toán" as QR
+  usecase "Đặt sân tại quầy" as Desk #E6F0FF
+  usecase "Điều hành lịch\nvà quản lý đơn" as Schedule #E6F0FF
+  usecase "Quản lý sân\nvà bảng giá" as Catalog #E6F0FF
+  usecase "Tra cứu người dùng" as Accounts #E6F0FF
+  usecase "Thu tiền và rà soát\ngiao dịch trễ" as Cash #E6F0FF
+  usecase "Xem và xuất\nbáo cáo doanh thu" as Report #E6F0FF
+  usecase "Ghi nhận thông báo\nchuyển khoản" as Notice #FFF2D7
+}
+Visitor -- Browse
+Visitor -- SignUp
+Visitor -- Login
+Customer -- Book
+Customer -- My
+Customer -- QR
+Desk -- Admin
+Schedule -- Admin
+Catalog -- Admin
+Accounts -- Admin
+Cash -- Admin
+Report -- Admin
+Notice -- Hook
+Browse -[hidden]- Desk
+SignUp -[hidden]- Schedule
+Login -[hidden]- Catalog
+Book -[hidden]- Accounts
+My -[hidden]- Cash
+QR -[hidden]- Report
+footer Chức năng công khai vẫn dùng được sau khi đăng nhập.
+@enduml

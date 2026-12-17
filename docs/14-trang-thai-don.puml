@@ -1,0 +1,63 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 1
+
+title SmartPitch · Vòng đời đơn đặt sân
+skinparam state {
+  BackgroundColor #E7F5F0
+  BorderColor #29816C
+  StartColor #175B4D
+  EndColor #175B4D
+}
+skinparam ranksep 52
+skinparam nodesep 38
+state "PENDING_PAYMENT" as Waiting #FFF2D7
+Waiting : Đang giữ chỗ
+state "CONFIRMED" as Confirmed
+Confirmed : Đã nhận cọc
+state "IN_PROGRESS" as Playing #E6F0FF
+Playing : Đang sử dụng sân
+state "COMPLETED" as Done
+Done : Đã ghi nhận khoản cuối
+state "CANCELLED" as Cancelled #FCE8E3
+Cancelled : Đã hủy
+state "EXPIRED" as Expired #FCE8E3
+Expired : Hết hạn giữ chỗ
+[*] --> Waiting : Tạo đơn
+Waiting --> Confirmed : Ghi nhận DEPOSIT đúng hạn
+Waiting -right-> Expired : Quá hạn cọc và\nđược tác vụ quét
+Waiting -left-> Cancelled : Hủy trước khi cọc
+Confirmed --> Playing : Quản trị bắt đầu trận
+Confirmed --> Done : Ghi nhận FINAL trực tiếp
+Confirmed --> Cancelled : Hủy sau khi cọc
+Playing --> Cancelled : Hủy khi đang đá
+Playing --> Done : Ghi nhận FINAL
+Done --> [*]
+note bottom of Expired
+  Nếu nhận cọc trễ, giao dịch được
+  đánh dấu chờ rà soát. Trạng thái
+  này thuộc Payment, không thuộc Booking.
+end note
+note bottom of Cancelled
+  Hủy đơn không tự hoàn tiền.
+end note
+legend bottom
+  Sơ đồ mô tả luồng vận hành thông thường của giao diện.
+  API sửa trạng thái của quản trị hiện gán trực tiếp giá trị enum.
+  Webhook FINAL cũng có thể đặt COMPLETED mà không qua đủ các bước trên.
+endlegend
+@enduml

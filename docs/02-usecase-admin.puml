@@ -1,0 +1,71 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 5
+left to right direction
+skinparam nodesep 18
+skinparam ranksep 64
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #145846
+skinparam ActorBackgroundColor #D3F2DF
+skinparam ActorFontStyle bold
+skinparam UsecaseBackgroundColor #E7F5F0
+skinparam UsecaseBorderColor #29816C
+skinparam RectangleBorderColor #91A9B4
+skinparam RectangleBackgroundColor #FAFCFD
+skinparam RectangleFontStyle bold
+skinparam RectangleFontColor #17463F
+
+title SmartPitch · Chức năng quản trị
+actor "Quản trị viên" as Admin
+rectangle "Khu quản trị  /admin" {
+  usecase "Đăng nhập quản trị" as Login
+  usecase "Xem hồ sơ" as Profile
+  usecase "Tra cứu tài khoản" as ListUsers
+  usecase "Xem chi tiết\ntài khoản" as UserDetail #E6F0FF
+  usecase "Quản lý sân\nvà khung giá" as Catalog
+  usecase "Xem lịch điều hành" as View
+  usecase "Đặt sân tại quầy" as Desk
+  usecase "Kiểm tra lịch và\ntính lại giá" as Check #E6F0FF
+  usecase "Lọc đơn đặt sân" as Find
+  usecase "Xem chi tiết đơn" as Detail
+  usecase "Bắt đầu trận đấu" as Start #E6F0FF
+  usecase "Hủy đơn" as Cancel #E6F0FF
+  usecase "Ghi nhận thu tiền" as Collect #E6F0FF
+  usecase "Rà soát cọc trễ" as Late
+  usecase "Xem tổng quan và\nbáo cáo doanh thu" as Report
+  usecase "Xuất báo cáo CSV" as Export #E6F0FF
+  usecase "Đăng xuất" as Logout
+}
+Admin -- Login
+Admin -- Profile
+Admin -- ListUsers
+Admin -- Catalog
+Admin -- View
+Admin -- Desk
+Admin -- Find
+Admin -- Detail
+Admin -- Late
+Admin -- Report
+Admin -- Logout
+ListUsers <.. UserDetail : <<extend>>
+Desk ..> Check : <<include>>
+Detail <.. Start : <<extend>>\n[đã xác nhận]
+Detail <.. Cancel : <<extend>>\n[còn được hủy]
+Detail <.. Collect : <<extend>>\n[còn khoản phải thu]
+Report <.. Export : <<extend>>
+footer Quyền ADMIN do backend kiểm tra. Đơn tại quầy lưu tài khoản tạo đơn và thông tin liên hệ của khách.
+@enduml

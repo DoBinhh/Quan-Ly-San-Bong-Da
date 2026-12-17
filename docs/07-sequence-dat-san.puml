@@ -1,0 +1,91 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 1
+hide footbox
+autonumber
+skinparam SequenceMessageAlign center
+skinparam SequenceGroupBackgroundColor #F1F6F9
+skinparam SequenceGroupBorderColor #7892A0
+skinparam SequenceGroupHeaderFontSize 13
+skinparam SequenceGroupFontSize 12
+skinparam SequenceParticipantBackgroundColor #E7F5F0
+skinparam SequenceParticipantBorderColor #29816C
+skinparam SequenceParticipantFontStyle bold
+skinparam SequenceLifeLineBorderColor #97ADBA
+skinparam SequenceArrowThickness 1.2
+skinparam SequenceReferenceBackgroundColor #F5F9FC
+skinparam DatabaseBackgroundColor #E4EFFB
+skinparam DatabaseBorderColor #557FA6
+skinparam ActorBorderColor #145846
+skinparam ActorBackgroundColor #D3F2DF
+skinparam MaxMessageSize 190
+
+title SmartPitch · Đặt sân và giữ chỗ
+actor "Khách hàng\nhoặc quản trị" as Person
+boundary "React" as UI
+control "BookingController" as C
+control "BookingServiceImpl" as B
+control "PricingRuleServiceImpl" as P
+database "MySQL" as DB
+
+group Tra cứu công khai
+ Person -> UI : Chọn ngày và loại sân
+ UI -> C : GET /bookings/availability
+ C -> B : getAvailability(date, pitchType)
+ B -> DB : Đọc sân, quan hệ và đơn đang chiếm sân
+ DB --> B : Dữ liệu trong ngày
+ B --> C : Các khoảng bận trực tiếp và khóa chéo
+ C --> UI : 200 · busySlots
+ Person -> UI : Chọn sân, giờ bắt đầu và giờ kết thúc
+ UI -> P : POST /pricing-rules/calculate\nqua PricingRuleController
+ P -> DB : Tìm giá theo loại sân và loại ngày
+ DB --> P : Các khung giá
+ P --> UI : Tổng tiền, tiền cọc và chi tiết
+end
+
+note over UI,C : Báo giá chưa giữ sân. Tạo đơn yêu cầu JWT hợp lệ.
+Person -> UI : Xác nhận thông tin liên hệ
+UI -> C : POST /bookings · pitchId, bookingDate,\nstartTime, endTime và thông tin khách
+C -> B : createBooking(request, email)
+group Giao dịch tạo đơn
+ B -> B : Kiểm tra ngày và giờ bắt đầu
+ B -> DB : Tìm người tạo và ID sân cha, con trực tiếp
+ B -> DB : Khóa ghi các sân liên quan theo thứ tự ID
+ B -> DB : Tìm đơn còn hiệu lực có giờ trùng
+ DB --> B : Trạng thái sân và lịch liên quan
+ alt Sân bảo trì hoặc lịch trùng
+   B --> C : BadRequestException
+   C --> UI : 400 · Yêu cầu chọn lại
+ else Có thể đặt
+   B -> P : calculatePrice() theo loại sân thực tế
+   P -> DB : Tra cứu các khung giá hiện hành
+   alt Giờ không hợp lệ hoặc thiếu giá
+     P --> B : BadRequestException
+     B --> C : Hủy giao dịch
+     C --> UI : 400 · Thông báo lỗi
+   else Đủ giá
+     P --> B : Tổng tiền, cọc 30%, chi tiết từng đoạn
+     B -> DB : Lưu PENDING_PAYMENT, giá và expiredAt
+     DB --> B : Đơn đã lưu
+     B --> C : BookingResponse
+     C --> UI : 201 · id, bookingCode, expiredAt
+     UI --> Person : Hiển thị chi tiết và thời hạn cọc 10 phút
+   end
+ end
+end
+footer Đơn tại quầy gắn với tài khoản quản trị đang đăng nhập. Tên và điện thoại là thông tin khách đến sân.
+@enduml

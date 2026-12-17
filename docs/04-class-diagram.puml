@@ -1,0 +1,106 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 1
+hide circle
+hide empty methods
+skinparam ClassBackgroundColor #F5FAF9
+skinparam ClassHeaderBackgroundColor #DAEFE6
+skinparam ClassBorderColor #367362
+skinparam ClassFontStyle bold
+skinparam ClassAttributeFontSize 13
+skinparam classAttributeIconSize 0
+skinparam ranksep 45
+skinparam nodesep 34
+
+title SmartPitch · Các lớp miền nghiệp vụ
+class User {
+  - id : Long
+  - fullName : String
+  - phone : String
+  - email : String
+  - passwordHash : String
+  - role : UserRole
+  - createdAt : LocalDateTime
+}
+class Pitch {
+  - id : Long
+  - name : String
+  - pitchType : PitchType
+  - isComposite : Boolean
+  - status : PitchStatus
+  - description : String
+}
+class PitchRelation {
+  - id : Long
+  - parentPitch : Pitch
+  - childPitch : Pitch
+}
+class Booking {
+  - id : Long
+  - bookingCode : String
+  - pitch : Pitch
+  - user : User
+  - customerName : String
+  - customerPhone : String
+  - bookingDate : LocalDate
+  - startTime : LocalTime
+  - endTime : LocalTime
+  - pitchPrice : BigDecimal
+  - priceBreakdownJson : String
+  - depositAmount : BigDecimal
+  - status : BookingStatus
+  - expiredAt : LocalDateTime
+  - createdAt : LocalDateTime
+}
+class Payment {
+  - id : Long
+  - booking : Booking
+  - paymentType : PaymentType
+  - method : PaymentMethod
+  - amount : BigDecimal
+  - gatewayTxId : String
+  - status : PaymentStatus
+  - paidAt : LocalDateTime
+}
+class PricingRule {
+  - id : Long
+  - pitchType : PitchType
+  - dayType : DayType
+  - startTime : LocalTime
+  - endTime : LocalTime
+  - pricePerHour : BigDecimal
+}
+User "0..1" -- "0..*" Booking : tạo
+Pitch "1" -- "0..*" Booking : được đặt
+Pitch "1" -- "0..*" PitchRelation : sân cha
+Pitch "1" -- "0..*" PitchRelation : sân con
+Booking "1" -- "0..*" Payment : phát sinh
+Pitch -[hidden]right- PricingRule
+note bottom of PricingRule
+  PricingRuleService chọn giá theo
+  loại sân, loại ngày và khung giờ.
+  Booking lưu chi tiết giá tại lúc đặt.
+end note
+note right of Payment
+  PaymentType
+  DEPOSIT · FINAL
+
+  PaymentMethod
+  VIETQR · CASH
+end note
+footer Sáu lớp thực thể JPA. Các thuộc tính tham chiếu được thể hiện thêm bằng đường liên kết và bội số.
+@enduml

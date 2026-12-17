@@ -1,0 +1,115 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 1
+hide circle
+hide empty methods
+skinparam ClassBackgroundColor #F5FAF9
+skinparam ClassHeaderBackgroundColor #DAEFE6
+skinparam ClassBorderColor #367362
+skinparam ClassFontStyle bold
+skinparam ClassAttributeFontSize 13
+skinparam classAttributeIconSize 0
+skinparam ranksep 45
+skinparam nodesep 34
+
+title SmartPitch · Lược đồ quan hệ MySQL
+entity users {
+  * id : BIGINT <<PK>>
+  --
+  * full_name : VARCHAR(100)
+  * phone : VARCHAR(20) <<UQ>>
+  * email : VARCHAR(120) <<UQ>>
+  * password_hash : VARCHAR(255)
+  * role : ENUM
+  * created_at : DATETIME
+}
+entity pitches {
+  * id : BIGINT <<PK>>
+  --
+  * name : VARCHAR(50)
+  * pitch_type : ENUM
+  * is_composite : BOOLEAN
+  * status : ENUM
+  description : VARCHAR(255)
+}
+entity pitch_relations {
+  * id : BIGINT <<PK>>
+  --
+  * parent_pitch_id : BIGINT <<FK>>
+  * child_pitch_id : BIGINT <<FK>>
+  --
+  UQ (parent_pitch_id, child_pitch_id)
+  CHECK (parent_pitch_id <> child_pitch_id)
+}
+entity pricing_rules {
+  * id : BIGINT <<PK>>
+  --
+  * pitch_type : ENUM
+  * day_type : ENUM
+  * start_time : TIME
+  * end_time : TIME
+  * price_per_hour : DECIMAL(12,2)
+  --
+  CHECK (start_time < end_time)
+}
+entity bookings {
+  * id : BIGINT <<PK>>
+  --
+  * booking_code : VARCHAR(30) <<UQ>>
+  * pitch_id : BIGINT <<FK>>
+  user_id : BIGINT <<FK>>
+  * customer_name : VARCHAR(100)
+  * customer_phone : VARCHAR(20)
+  * booking_date : DATE
+  * start_time : TIME
+  * end_time : TIME
+  * pitch_price : DECIMAL(12,2)
+  * price_breakdown_json : JSON
+  * deposit_amount : DECIMAL(12,2)
+  * status : ENUM
+  expired_at : DATETIME
+  * created_at : DATETIME
+  --
+  CHECK (start_time < end_time)
+}
+entity payments {
+  * id : BIGINT <<PK>>
+  --
+  * booking_id : BIGINT <<FK>>
+  * payment_type : ENUM
+  * method : ENUM
+  * amount : DECIMAL(12,2)
+  gateway_tx_id : VARCHAR(100) <<UQ>>
+  * status : ENUM
+  * paid_at : DATETIME
+}
+users |o--o{ bookings : user_id
+pitches ||--o{ bookings : pitch_id
+pitches ||--o{ pitch_relations : parent_pitch_id
+pitches ||--o{ pitch_relations : child_pitch_id
+bookings ||--o{ payments : booking_id
+pitches -[hidden]right- pricing_rules
+note bottom of pricing_rules
+  Tra cứu bằng pitch_type, day_type
+  và khoảng giờ. Không có khóa ngoại
+  giữa pricing_rules và bookings.
+end note
+legend bottom
+  * Bắt buộc     PK  Khóa chính     FK  Khóa ngoại     UQ  Duy nhất
+  Khi xóa người dùng, user_id về NULL. Khi xóa sân, các liên kết cha và con bị xóa theo.
+endlegend
+@enduml

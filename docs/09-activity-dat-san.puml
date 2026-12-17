@@ -1,0 +1,68 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 1
+
+skinparam ActivityBackgroundColor #E7F5F0
+skinparam ActivityBorderColor #29816C
+skinparam ActivityDiamondBackgroundColor #FFF2D7
+skinparam ActivityDiamondBorderColor #A57932
+skinparam ActivityStartColor #175B4D
+skinparam ActivityEndColor #175B4D
+skinparam ConditionStyle diamond
+title SmartPitch · Từ chọn sân đến kết thúc đơn
+start
+:Chọn ngày, sân và khoảng giờ;
+:Xem lịch trống và báo giá dự kiến;
+if (Đã đăng nhập?) then (Chưa)
+  :Đăng nhập hoặc đăng ký;
+endif
+:Xác nhận thông tin người đặt;
+:Kiểm tra lịch sân và sân liên kết,\nkiểm tra giờ hoạt động, tính lại giá;
+if (Đủ điều kiện tạo đơn?) then (Có)
+  :Lưu đơn PENDING_PAYMENT\nvà giữ chỗ 10 phút;
+else (Không)
+  #FFF2D7:Thông báo lỗi để người dùng\nchọn lại giờ hoặc sân;
+  stop
+endif
+:Hiển thị mã QR hoặc thu cọc tại quầy;
+switch (Kết quả giữ chỗ)
+case (Hủy đơn)
+  #FCE8E3:Chuyển đơn sang CANCELLED;
+  stop
+case (Nhận cọc đúng hạn)
+  :Xác nhận đơn CONFIRMED;
+case (Hết thời gian)
+  #FCE8E3:Ngừng giữ chỗ theo expiredAt;
+  :Tác vụ định kỳ cập nhật EXPIRED;
+  if (Webhook báo cọc trễ?) then (Có)
+    #FFF2D7:Ghi nhận giao dịch chờ rà soát;
+  endif
+  stop
+endswitch
+if (Khách hoặc quản trị hủy?) then (Có)
+  #FCE8E3:Chuyển đơn sang CANCELLED;
+  stop
+else (Không)
+  if (Quản trị cho bắt đầu trận?) then (Có)
+    :Chuyển sang IN_PROGRESS;
+  endif
+  :Chờ ghi nhận khoản cuối FINAL;
+  :Ghi nhận giao dịch thành công\nvà chuyển đơn sang COMPLETED;
+endif
+stop
+footer Luồng thông thường trên giao diện. Việc hủy đơn không tự động hoàn tiền.
+@enduml

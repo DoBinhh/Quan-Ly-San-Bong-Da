@@ -1,0 +1,57 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 5
+left to right direction
+skinparam nodesep 18
+skinparam ranksep 64
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #145846
+skinparam ActorBackgroundColor #D3F2DF
+skinparam ActorFontStyle bold
+skinparam UsecaseBackgroundColor #E7F5F0
+skinparam UsecaseBorderColor #29816C
+skinparam RectangleBorderColor #91A9B4
+skinparam RectangleBackgroundColor #FAFCFD
+skinparam RectangleFontStyle bold
+skinparam RectangleFontColor #17463F
+
+title SmartPitch · Thu tiền và đối soát
+actor "Khách hàng" as Customer
+actor "Quản trị viên" as Admin
+actor "Nguồn webhook\n(giả lập)" as Hook
+rectangle "Thanh toán đơn đặt sân" {
+  usecase "Lấy mã VietQR" as QR
+  usecase "Xác định tiền cọc\nhoặc phần còn lại" as Amount #E6F0FF
+  usecase "Xem lịch sử\nthanh toán" as History
+  usecase "Ghi nhận tiền mặt\nhoặc VietQR tại quầy" as Manual
+  usecase "Xem giao dịch trễ\ncần rà soát" as Review
+  usecase "Tiếp nhận thông báo\nchuyển khoản" as Receive
+  usecase "Kiểm tra mã giao dịch\nđã xử lý" as Unique #E6F0FF
+  usecase "Đánh dấu giao dịch\ncần rà soát" as Late #FFF2D7
+}
+Customer -- QR
+Customer -- History
+Admin -- QR
+Admin -- History
+Admin -- Manual
+Admin -- Review
+Hook -- Receive
+QR ..> Amount : <<include>>
+Receive ..> Unique : <<include>>
+Receive <.. Late : <<extend>>\n[cọc trễ hoặc đơn đã hủy]
+footer Mã QR chỉ cung cấp thông tin chuyển khoản. Rà soát giao dịch trễ chưa bao gồm việc hoàn tiền.
+@enduml

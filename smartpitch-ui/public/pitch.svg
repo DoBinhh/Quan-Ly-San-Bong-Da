@@ -1,0 +1,42 @@
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="grass" x2="0.85" y2="1"><stop stop-color="#2a8a62"/><stop offset=".65" stop-color="#49bc6e"/><stop offset="1" stop-color="#98dd5c"/></linearGradient>
+ <linearGradient id="stand" x2="0" y2="1"><stop stop-color="#6ebf80"/><stop offset="1" stop-color="#065549"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#e1ff95" stop-opacity=".75"/><stop offset="1" stop-color="#d3ff8c" stop-opacity="0"/></radialGradient>
+ <pattern id="stripe" width="80" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#074832" opacity=".13"/></pattern>
+ <pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5V0H5" fill="none" stroke="white" stroke-width=".7"/></pattern>
+ <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 24 24 48 12 24 0Z" fill="none" stroke="#c9f68e" opacity=".13" stroke-width=".7"/></pattern>
+ <g id="lights">
+ <path d="M0 0v89" stroke="#133f39" stroke-width="6"/><path d="M-1 0v89" stroke="#a1d797" stroke-width="2"/>
+ <circle r="54" fill="url(#glow)"/>
+ <g transform="skewY(-12)"><rect x="-22" y="-11" width="44" height="22" rx="3" fill="#275e48" stroke="#94df93" stroke-width="2"/>
+ <path d="M-18 -5h36M-18 5h36" stroke="#ffffce" stroke-width="6" stroke-dasharray="6 4"/></g>
+ </g>
+ <g id="goal" stroke="#f1ffcc" stroke-linejoin="round"><path d="M0 0v-25l36 20v25m0-25 13-4v23l-13 6M0-25l13-4L49-9 36-5Z" fill="url(#mesh)" stroke-width="1.6"/></g>
+</defs>
+<path d="M0 0H640V220H0z" fill="url(#grid)"/>
+<g stroke="#aeef61" fill="none" opacity=".45">
+ <ellipse cx="361" cy="139" rx="304" ry="116" stroke-dasharray="4 6" transform="rotate(-9 361 139)"/>
+ <ellipse cx="360" cy="144" rx="333" ry="130" opacity=".48" transform="rotate(-9 360 144)"/>
+</g>
+<path d="M35 162 440 35l185 95-405 126Z" fill="#022d25" opacity=".6"/>
+<use href="#lights" transform="translate(257 13) scale(.82)"/>
+<use href="#lights" transform="translate(550 31) scale(.8)"/>
+<path d="M65 139 440 22l173 90v11L239 243 65 151Z" fill="url(#stand)" stroke="#0c5840" stroke-width="2"/>
+<g transform="matrix(.936 -.292 .72 .38 65 139)">
+ <rect width="400" height="240" rx="5" fill="url(#grass)" stroke="#b7f880" stroke-width="2"/>
+ <rect width="400" height="240" rx="5" fill="url(#stripe)"/>
+ <g fill="none" stroke="#e2ffc2" stroke-width="2.7">
+ <rect x="15" y="15" width="370" height="210" rx="2"/>
+ <path d="M200 15V225M15 60H78V180H15M15 91H39V149H15M385 60H322V180H385M385 91H361V149H385M78 95Q100 120 78 145M322 95Q300 120 322 145"/>
+ <circle cx="200" cy="120" r="36"/>
+ <path d="M15 26Q26 26 26 15M15 214Q26 214 26 225M374 225Q374 214 385 214M374 15Q374 26 385 26"/>
+ </g>
+ <g fill="#f4ffcc"><circle cx="200" cy="120" r="4"/><circle cx="59" cy="120" r="3"/><circle cx="341" cy="120" r="3"/></g>
+</g>
+<use href="#goal" transform="translate(494 62)"/>
+<use href="#goal" transform="translate(145 170) rotate(180) scale(1 -1) translate(-36 -20)"/>
+<use href="#lights" transform="translate(136 102) scale(1.04)"/>
+<use href="#lights" transform="translate(478 78) scale(.98)"/>
+<g fill="#cefa75"><path d="M78 54h14m-7-7v14M596 166h14m-7-7v14" stroke="#cefa75" stroke-width="2"/><circle cx="43" cy="182" r="2"/><circle cx="573" cy="186" r="2"/><circle cx="372" cy="18" r="2"/></g>
+</svg>

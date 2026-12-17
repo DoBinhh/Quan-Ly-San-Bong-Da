@@ -1,0 +1,67 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 1
+
+title SmartPitch · Môi trường phát triển cục bộ
+skinparam componentStyle rectangle
+skinparam NodeBackgroundColor #F4F9F8
+skinparam NodeBorderColor #47766D
+skinparam ComponentBackgroundColor #E3F2ED
+skinparam ComponentBorderColor #29816C
+skinparam ArtifactBackgroundColor #FFFFFF
+skinparam ArtifactBorderColor #91A9B4
+skinparam DatabaseBackgroundColor #E6F0FF
+skinparam DatabaseBorderColor #557FA6
+skinparam ranksep 45
+
+node "Máy phát triển Windows" as Host {
+  node "Trình duyệt" as Browser {
+    component "SmartPitch UI\nReact + TypeScript" as App
+    artifact "sessionStorage\nJWT theo tab" as Session
+    App -right- Session
+  }
+  node "Node.js" as Node {
+    component "Vite\nlocalhost:5173" as Vite
+  }
+  node "JVM · Java 21" as Jvm {
+    component "Spring Boot 3.5\nlocalhost:8080" as Backend
+    component "BookingExpirationScheduler\nQuét mỗi 60 giây" as Timer
+    artifact "application.yaml + .env\nCấu hình triển khai" as Config
+    Config ..> Backend
+    Timer --> Backend : dùng chung tầng dữ liệu
+  }
+  node "Docker Desktop" as Docker {
+    node "Container smartpitch-mysql" {
+      database "MySQL 8.0\nsmartpitch_db" as SQL
+    }
+    artifact "Volume mysql_data" as Data
+    artifact "docker/mysql/init.sql" as Init
+    SQL -right- Data : lưu trữ
+    Init ..> SQL : khởi tạo lần đầu
+  }
+  component "Công cụ gửi webhook\nchạy thử" as Demo #FFF2D7
+}
+cloud "VietQR" {
+  component "img.vietqr.io" as Image
+}
+App --> Vite : HTTP · tải ứng dụng
+App --> Backend : REST /api/v1 · JSON\nBearer JWT khi cần
+App --> Image : HTTPS · tải ảnh QR
+Demo --> Backend : POST /api/v1/payments/webhook
+Backend --> SQL : JDBC · cổng 3307 trên máy\nánh xạ tới 3306 trong container
+footer Khi tải ảnh QR, trình duyệt gọi VietQR. MySQL chỉ được ứng dụng truy cập qua backend.
+@enduml

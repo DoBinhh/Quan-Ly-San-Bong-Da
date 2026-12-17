@@ -1,0 +1,65 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 5
+left to right direction
+skinparam nodesep 18
+skinparam ranksep 64
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #145846
+skinparam ActorBackgroundColor #D3F2DF
+skinparam ActorFontStyle bold
+skinparam UsecaseBackgroundColor #E7F5F0
+skinparam UsecaseBorderColor #29816C
+skinparam RectangleBorderColor #91A9B4
+skinparam RectangleBackgroundColor #FAFCFD
+skinparam RectangleFontStyle bold
+skinparam RectangleFontColor #17463F
+
+title SmartPitch · Cấu hình sân và bảng giá
+actor "Quản trị viên" as A
+rectangle "Quản lý sân bóng" {
+  usecase "Tạo sân" as Add
+  usecase "Sửa thông tin sân" as Edit
+  usecase "Kiểm tra trùng tên" as Name #E6F0FF
+  usecase "Chuyển sân sang bảo trì\nhoặc mở lại sân" as Toggle
+  usecase "Gắn sân con" as Link
+  usecase "Kiểm tra quan hệ\ncha và con" as Check #E6F0FF
+  usecase "Gỡ liên kết sân con" as Unlink
+}
+rectangle "Quản lý khung giá" {
+  usecase "Tra cứu bảng giá" as Rates
+  usecase "Tạo khung giá" as Create
+  usecase "Sửa khung giá" as Update
+  usecase "Kiểm tra giờ hoạt động\nvà chồng lấn" as Valid #E6F0FF
+  usecase "Xóa khung giá" as Delete
+}
+A -- Add
+A -- Edit
+A -- Toggle
+A -- Link
+A -- Unlink
+A -- Rates
+A -- Create
+A -- Update
+A -- Delete
+Add ..> Name : <<include>>
+Edit ..> Name : <<include>>
+Link ..> Check : <<include>>
+Create ..> Valid : <<include>>
+Update ..> Valid : <<include>>
+footer Mỗi khung giá áp dụng cho một loại sân và một nhóm ngày. Thứ Bảy và Chủ nhật thuộc WEEKEND.
+@enduml

@@ -1,0 +1,64 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #19354B
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam roundcorner 12
+skinparam ArrowColor #486578
+skinparam ArrowFontColor #26465A
+skinparam ArrowFontSize 12
+skinparam TitleFontColor #103E39
+skinparam TitleFontSize 20
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #D7AC51
+skinparam NoteFontColor #664817
+skinparam NoteFontSize 13
+skinparam Padding 5
+left to right direction
+skinparam nodesep 18
+skinparam ranksep 64
+skinparam packageStyle rectangle
+skinparam ActorBorderColor #145846
+skinparam ActorBackgroundColor #D3F2DF
+skinparam ActorFontStyle bold
+skinparam UsecaseBackgroundColor #E7F5F0
+skinparam UsecaseBorderColor #29816C
+skinparam RectangleBorderColor #91A9B4
+skinparam RectangleBackgroundColor #FAFCFD
+skinparam RectangleFontStyle bold
+skinparam RectangleFontColor #17463F
+
+title SmartPitch · Khách hàng
+actor "Khách hàng" as C
+rectangle "Đặt sân trực tuyến và quản lý đơn cá nhân" {
+  usecase "Đăng nhập" as Login
+  usecase "Xem hồ sơ cá nhân" as Profile
+  usecase "Xem sân và lịch trống" as Browse
+  usecase "Xem giá dự kiến" as Quote
+  usecase "Đặt sân trực tuyến" as Book
+  usecase "Kiểm tra lịch sân\nvà sân liên kết" as Check #E6F0FF
+  usecase "Tính giá và tiền cọc" as Price #E6F0FF
+  usecase "Xem danh sách\nđơn của tôi" as History
+  usecase "Xem chi tiết đơn" as Detail
+  usecase "Xem các khoản\nđã thanh toán" as Paid #E6F0FF
+  usecase "Hủy đơn của tôi" as Cancel #E6F0FF
+  usecase "Lấy mã VietQR" as QR #E6F0FF
+  usecase "Đăng xuất" as Logout
+}
+C -- Login
+C -- Profile
+C -- Browse
+C -- Quote
+C -- Book
+C -- History
+C -- Detail
+C -- Logout
+Quote ..> Price : <<include>>
+Book ..> Check : <<include>>
+Book ..> Price : <<include>>
+Detail ..> Paid : <<include>>
+Detail <.. Cancel : <<extend>>\n[được phép hủy]
+Detail <.. QR : <<extend>>\n[cần thanh toán]
+footer Khách có thể xem lịch và báo giá trước khi đăng nhập. Tạo đơn yêu cầu phiên hợp lệ.
+@enduml
